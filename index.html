@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROME WHEELS | Главная</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Стили для игры -->
+    <style>
+        .game-section {
+            background: #1a1a1a;
+            padding: 50px 20px;
+            color: #fff;
+            margin-top: 50px;
+        }
+        .game-title {
+            text-align: center;
+            font-size: 32px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .game-title span {
+            color: #e63946;
+        }
+        .game-subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        .game-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #242424;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid #333;
+        }
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            background: #333;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .game-stat { text-align: center; }
+        .stat-label {
+            display: block;
+            font-size: 12px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: #e63946;
+        }
+        .game-field {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: linear-gradient(to bottom, #111 0%, #2a2a2a 100%);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: none;
+            border: 1px solid #444;
+        }
+        
+        /* Игрок (Корзинка/Коробка) */
+        .player {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 50px;
+            background: #8B5A2B; /* Цвет картонной коробки */
+            border: 3px solid #5c3a21;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.3);
+        }
+        /* Имитация открытой коробки */
+        .player::after {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: #a16f36;
+            border-radius: 5px 5px 0 0;
+        }
+        .player-text {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        /* Падающие предметы */
+        .falling-item {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            z-index: 5;
+        }
+
+        /* Диск (Отрисовка через CSS) */
+        .disk {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #444 30%, #888 30%, #888 40%, #ccc 40%, #ccc 45%, #666 45%);
+            border: 2px solid #333;
+            box-shadow: 0 0 10px rgba(255,255,255,0.2);
+            position: relative;
+        }
+        /* Внутренние лучи диска */
+        .disk::before, .disk::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30px;
+            height: 2px;
+            background: #444;
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+        .disk::after {
+            transform: translate(-50%, -50%) rotate(-45deg);
+        }
+
+        /* Болт/Гайка (Хороший предмет) */
+        .bolt-item {
+            font-size: 28px;
+            color: #f1c40f;
+        }
+
+        /* Шип/Кирпич (Плохой предмет) */
+        .bad-item {
+            font-size: 28px;
+            color: #e63946;
+        }
+
+        .game-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 50;
+            backdrop-filter: blur(3px);
+        }
+        .game-overlay.hidden { display: none; }
+        .game-overlay h2 {
+            font-size: 32px;
+            color: #e63946;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .game-overlay p {
+            color: #ddd;
+            font-size: 16px;
+            margin-bottom: 20px;
+            max-width: 400px;
+        }
+        .game-btn {
+            background: #e63946;
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+        .game-btn:hover {
+            background: #ff4d5a;
+            transform: scale(1.05);
+        }
+        .game-hint {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+        .score-pop {
+            position: absolute;
+            font-weight: 900;
+            font-size: 24px;
+            pointer-events: none;
+            animation: scoreUp 0.8s ease-out forwards;
+            z-index: 30;
+            text-shadow: 0 0 5px #000;
+        }
+        @keyframes scoreUp {
+            from { opacity: 1; transform: translateY(0); }
+            to   { opacity: 0; transform: translateY(-50px); }
+        }
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(-50%); }
+            25%      { transform: translateX(calc(-50% - 10px)); }
+            75%      { transform: translateX(calc(-50% + 10px)); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a href="index.html" class="logo">ROME <span>WHEELS</span></a>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="active">Главная</a></li>
+                    <li><a href="catalog.html">Каталог</a></li>
+                    <li><a href="about.html">О нас</a></li>
+                    <li><a href="delivery.html">Доставка</a></li>
+                    <li><a href="contacts.html">Контакты</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Новые диски</h1>
+        <p>Премиальные колесные диски для тех, кто ценит стиль и качество. Отправка по всей России из Самары.</p>
+        <a href="catalog.html" class="btn">Смотреть каталог</a>
+    </section>
+
+    <div class="container">
+        <h2 class="section-title">Новые <span>поступления</span></h2>
+        
+        <div class="grid">
+            <!-- Диск 1 -->
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    <img src="img/disk1.jpg" alt="Yokohama Advan GT">
+                </div>
+                <div class="product-info">
+                    <h3>Yokohama Advan GT Premium</h3>
+                    <p>R18 · 5x114.3 · ET35 · 8.5J · Комплект 4 шт.</p>
+                    <div class="price-row">
+                        <span class="price">70 000 ₽</span>
+                        <a href="#" class="buy-btn">Купить</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Диск 2 -->
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    <img src="img/disk2.jpg" alt="Rays Gram Lights">
+                </div>
+                <div class="product-info">
+                    <h3>Rays Gram Lights 57 Transcend</h3>
+                    <p>R18 · 5x114.3 · ET45 · 8.0J · Комплект 4 шт.</p>
+                    <div class="price-row">
+                        <span class="price">52 000 ₽</span>
+                        <a href="#" class="buy-btn">Купить</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Диск 3 -->
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    <img src="img/disk3.jpg" alt="Work Emotion">
+                </div>
+                <div class="product-info">
+                    <h3>Work Emotion CR Kiwami</h3>
+                    <p>R18 · 5x114.3 · ET38 · 9.5J · Комплект 4 шт.</p>
+                    <div class="price-row">
+                        <span class="price">55 000 ₽</span>
+                        <a href="#" class="buy-btn">Купить</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Диск 4 -->
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    <img src="img/disk4.jpg" alt="Flow Form">
+                </div>
+                <div class="product-info">
+                    <h3>Flow Form Series</h3>
+                    <p>R17 · 5x114.3 · ET40 · 7.5J · Комплект 4 шт.</p>
+                    <div class="price-row">
+                        <span class="price">60 000 ₽</span>
+                        <a href="#" class="buy-btn">Купить</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Диск 5 -->
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    <img src="img/disk5.jpg" alt="Lada Рельсы">
+                </div>
+                <div class="product-info">
+                    <h3>Lada Рельсы</h3>
+                    <p>R15 · 4x98 · ET35 · 6.5J · Комплект 4 шт.</p>
+                    <div class="price-row">
+                        <span class="price">50 000 ₽</span>
+                        <a href="#" class="buy-btn">Купить</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Диск 6 -->
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    <img src="img/disk6.jpg" alt="RAYS Volk Racing">
+                </div>
+                <div class="product-info">
+                    <h3>RAYS Volk Racing TE37XT</h3>
+                    <p>R18 · 5x150 · ET20 · 9.0J · Комплект 4 шт.</p>
+                    <div class="price-row">
+                        <span class="price">82 000 ₽</span>
+                        <a href="#" class="buy-btn">Купить</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ИГРА "СОБЕРИ ДИСКИ" ===== -->
+    <section class="game-section">
+        <h2 class="game-title">Мини-игра <span>«Собери диски»</span></h2>
+        <p class="game-subtitle">Ловите летящие диски в коробку, но берегитесь шипов!</p>
+
+        <div class="game-wrapper">
+            <div class="game-info">
+                <div class="game-stat">
+                    <span class="stat-label">Счёт:</span>
+                    <span class="stat-value" id="score">0</span>
+                </div>
+                <div class="game-stat">
+                    <span class="stat-label">Рекорд:</span>
+                    <span class="stat-value" id="best">0</span>
+                </div>
+                <div class="game-stat">
+                    <span class="stat-label">Жизни:</span>
+                    <span class="stat-value" id="lives" style="color: #fff;">❤️❤️❤️</span>
+                </div>
+            </div>
+
+            <div class="game-field" id="gameField">
+                <div class="game-overlay" id="overlay">
+                    <h2 id="overlayTitle">Готовы к работе?</h2>
+                    <p id="overlayText">Управляйте коробкой стрелками ← → или мышью</p>
+                    <button class="game-btn" id="startBtn">Начать погрузку</button>
+                </div>
+                <!-- Коробка (Игрок) -->
+                <div class="player" id="player">
+                    <span class="player-text">ROME</span>
+                </div>
+            </div>
+
+            <p class="game-hint">⌨️ Стрелки ← → или 🖱️ движение мыши</p>
+        </div>
+    </section>
+    <!-- ===== КОНЕЦ ИГРЫ ===== -->
+
+    <footer>
+        <p>&copy; 2025 ROME WHEELS. Самара. Все права защищены.</p>
+    </footer>
+
+    <!-- Скрипт игры -->
+    <script>
+        (function () {
+            'use strict';
+
+            const field      = document.getElementById('gameField');
+            const player     = document.getElementById('player');
+            const scoreEl    = document.getElementById('score');
+            const bestEl     = document.getElementById('best');
+            const livesEl    = document.getElementById('lives');
+            const overlay    = document.getElementById('overlay');
+            const overlayTitle = document.getElementById('overlayTitle');
+            const overlayText  = document.getElementById('overlayText');
+            const startBtn   = document.getElementById('startBtn');
+
+            const CONFIG = {
+                playerSpeed: 8,
+                spawnInterval: 750,
+                baseFallSpeed: 2.5,
+                maxFallSpeed: 8,
+                speedIncrease: 0.0002,
+                maxLives: 3
+            };
+
+            // Падающие объекты (классы CSS)
+            const GOOD_ITEMS = ['disk', 'bolt-item'];
+            const BAD_ITEMS  = ['bad-item'];
+
+            let state = {
+                running: false,
+                score: 0,
+                best: Number(localStorage.getItem('romeWheelsBestV2') || 0),
+                lives: CONFIG.maxLives,
+                fallSpeed: CONFIG.baseFallSpeed,
+                startTime: 0,
+                lastFrame: 0,
+                spawnTimer: 0,
+                keys: { left: false, right: false },
+                mouseX: null,
+                items: [],
+                animId: null
+            };
+
+            let fieldWidth = 0;
+            let playerWidth = 0;
+            let playerLeft = 0;
+
+            function init() {
+                bestEl.textContent = state.best;
+                updateLivesDisplay();
+                bindEvents();
+                resetPlayerPosition();
+            }
+
+            function resetPlayerPosition() {
+                fieldWidth = field.offsetWidth;
+                playerWidth = player.offsetWidth;
+                playerLeft = (fieldWidth - playerWidth) / 2;
+                applyPlayerPosition();
+            }
+
+            function applyPlayerPosition() {
+                player.style.left = playerLeft + 'px';
+                player.style.transform = 'none';
+            }
+
+            function bindEvents() {
+                document.addEventListener('keydown', function (e) {
+                    if (!state.running) return;
+                    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                        state.keys.left = true;
+                        e.preventDefault();
+                    }
+                    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                        state.keys.right = true;
+                        e.preventDefault();
+                    }
+                });
+
+                document.addEventListener('keyup', function (e) {
+                    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                        state.keys.left = false;
+                    }
+                    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                        state.keys.right = false;
+                    }
+                });
+
+                field.addEventListener('mousemove', function (e) {
+                    if (!state.running) return;
+                    const rect = field.getBoundingClientRect();
+                    state.mouseX = e.clientX - rect.left;
+                });
+
+                field.addEventListener('mouseleave', function () {
+                    state.mouseX = null;
+                });
+
+                startBtn.addEventListener('click', startGame);
+
+                window.addEventListener('resize', function () {
+                    if (!state.running) return;
+                    const newWidth = field.offsetWidth;
+                    if (fieldWidth > 0) {
+                        playerLeft = (playerLeft / fieldWidth) * newWidth;
+                    }
+                    fieldWidth = newWidth;
+                    playerWidth = player.offsetWidth;
+                    clampPlayer();
+                    applyPlayerPosition();
+                });
+
+                document.addEventListener('visibilitychange', function () {
+                    if (document.hidden && state.running) {
+                        pauseGame();
+                    }
+                });
+            }
+
+            function startGame() {
+                clearItems();
+                if (state.animId) {
+                    cancelAnimationFrame(state.animId);
+                    state.animId = null;
+                }
+                state.running    = true;
+                state.score      = 0;
+                state.lives      = CONFIG.maxLives;
+                state.fallSpeed  = CONFIG.baseFallSpeed;
+                state.spawnTimer = 0;
+                state.startTime  = performance.now();
+                state.lastFrame  = state.startTime;
+                state.mouseX     = null;
+                state.keys.left  = false;
+                state.keys.right = false;
+
+                scoreEl.textContent = '0';
+                updateLivesDisplay();
+                resetPlayerPosition();
+
+                overlay.classList.add('hidden');
+                field.style.cursor = 'none';
+
+                state.animId = requestAnimationFrame(gameLoop);
+            }
+
+            function pauseGame() {
+                if (!state.running) return;
+                state.running = false;
+                if (state.animId) {
+                    cancelAnimationFrame(state.animId);
+                    state.animId = null;
+                }
+                showOverlay('Пауза', 'Вернитесь на вкладку и нажмите «Продолжить»', 'Продолжить');
+                startBtn.onclick = function () {
+                    overlay.classList.add('hidden');
+                    state.running = true;
+                    state.lastFrame = performance.now();
+                    state.animId = requestAnimationFrame(gameLoop);
+                };
+            }
+
+            function gameOver() {
+                state.running = false;
+                if (state.animId) {
+                    cancelAnimationFrame(state.animId);
+                    state.animId = null;
+                }
+
+                if (state.score > state.best) {
+                    state.best = state.score;
+                    localStorage.setItem('romeWheelsBestV2', state.best);
+                    bestEl.textContent = state.best;
+                }
+
+                showOverlay(
+                    'Игра окончена',
+                    'Ваш счёт: ' + state.score + '. Рекорд: ' + state.best,
+                    'Попробовать снова'
+                );
+                startBtn.onclick = startGame;
+            }
+
+            function showOverlay(title, text, btnText) {
+                overlayTitle.textContent = title;
+                overlayText.textContent = text;
+                startBtn.textContent = btnText;
+                overlay.classList.remove('hidden');
+                field.style.cursor = 'none';
+            }
+
+            function gameLoop(now) {
+                if (!state.running) return;
+
+                const delta = Math.min(now - state.lastFrame, 50);
+                state.lastFrame = now;
+
+                const elapsed = now - state.startTime;
+                state.fallSpeed = Math.min(
+                    CONFIG.baseFallSpeed + elapsed * CONFIG.speedIncrease,
+                    CONFIG.maxFallSpeed
+                );
+
+                updatePlayer(delta);
+                updateSpawning(delta);
+                updateItems(delta);
+
+                state.animId = requestAnimationFrame(gameLoop);
+            }
+
+            function updatePlayer(delta) {
+                if (state.mouseX !== null) {
+                    playerLeft = state.mouseX - playerWidth / 2;
+                } else {
+                    const step = CONFIG.playerSpeed * (delta / 16.67);
+                    if (state.keys.left)  playerLeft -= step;
+                    if (state.keys.right) playerLeft += step;
+                }
+                clampPlayer();
+                applyPlayerPosition();
+            }
+
+            function clampPlayer() {
+                if (playerLeft < 0) playerLeft = 0;
+                if (playerLeft > fieldWidth - playerWidth) {
+                    playerLeft = fieldWidth - playerWidth;
+                }
+            }
+
+            function updateSpawning(delta) {
+                state.spawnTimer += delta;
+                if (state.spawnTimer >= CONFIG.spawnInterval) {
+                    state.spawnTimer = 0;
+                    spawnItem();
+                }
+            }
+
+            function spawnItem() {
+                const isBad = Math.random() < 0.35;
+                const set = isBad ? BAD_ITEMS : GOOD_ITEMS;
+                const type = set[Math.floor(Math.random() * set.length)];
+
+                const el = document.createElement('div');
+                el.className = 'falling-item';
+                
+                // Создаем визуальную часть в зависимости от типа
+                if (type === 'disk') {
+                    const diskDiv = document.createElement('div');
+                    diskDiv.className = 'disk';
+                    el.appendChild(diskDiv);
+                } else if (type === 'bolt-item') {
+                    el.innerHTML = '🔩'; // Болт
+                    el.style.color = '#f1c40f';
+                    el.style.fontSize = '32px';
+                } else if (type === 'bad-item') {
+                    el.innerHTML = '📐'; // Острый угол/шип (точно отрисуется)
+                    el.style.color = '#e63946';
+                    el.style.fontSize = '32px';
+                    el.style.transform = 'rotate(45deg)';
+                }
+
+                const itemWidth = 40;
+                const maxX = fieldWidth - itemWidth;
+                const x = Math.random() * maxX;
+
+                el.style.left = x + 'px';
+                el.style.top = '-50px';
+
+                field.appendChild(el);
+
+                state.items.push({
+                    el: el,
+                    x: x,
+                    y: -50,
+                    width: itemWidth,
+                    height: itemWidth,
+                    isBad: isBad,
+                    speed: state.fallSpeed * (0.8 + Math.random() * 0.4)
+                });
+            }
+
+            function updateItems(delta) {
+                const playerTop    = field.offsetHeight - 10 - 50;
+                const playerBottom = playerTop + 50;
+                const playerLeftEdge  = playerLeft;
+                const playerRightEdge = playerLeft + playerWidth;
+
+                for (let i = state.items.length - 1; i >= 0; i--) {
+                    const item = state.items[i];
+                    item.y += item.speed * (delta / 16.67);
+                    item.el.style.top = item.y + 'px';
+
+                    const itemLeft  = item.x;
+                    const itemRight = item.x + item.width;
+                    const itemTop   = item.y;
+                    const itemBottom = item.y + item.height;
+
+                    const overlapX = itemRight > playerLeftEdge && itemLeft < playerRightEdge;
+                    const overlapY = itemBottom > playerTop && itemTop < playerBottom;
+
+                    if (overlapX && overlapY) {
+                        handleCatch(item);
+                        removeItem(i);
+                        continue;
+                    }
+
+                    if (item.y > field.offsetHeight) {
+                        removeItem(i);
+                    }
+                }
+            }
+
+            function handleCatch(item) {
+                if (item.isBad) {
+                    state.lives--;
+                    updateLivesDisplay();
+                    showScorePop('Прокол!', item.x, item.y, '#ff4d5a');
+                    shakePlayer();
+
+                    if (state.lives <= 0) {
+                        gameOver();
+                    }
+                } else {
+                    state.score += 10;
+                    scoreEl.textContent = state.score;
+                    showScorePop('+10', item.x, item.y, '#f1c40f');
+                }
+            }
+
+            function showScorePop(text, x, y, color) {
+                const pop = document.createElement('div');
+                pop.className = 'score-pop';
+                pop.textContent = text;
+                pop.style.left = x + 'px';
+                pop.style.top = y + 'px';
+                pop.style.color = color;
+                field.appendChild(pop);
+                setTimeout(function () { pop.remove(); }, 800);
+            }
+
+            function shakePlayer() {
+                player.classList.add('shake');
+                setTimeout(function () { player.classList.remove('shake'); }, 400);
+            }
+
+            function updateLivesDisplay() {
+                let hearts = '';
+                for (let i = 0; i < CONFIG.maxLives; i++) {
+                    hearts += i < state.lives ? '❤️' : '🖤';
+                }
+                livesEl.textContent = hearts;
+            }
+
+            function removeItem(index) {
+                const item = state.items[index];
+                if (item && item.el && item.el.parentNode) {
+                    item.el.remove();
+                }
+                state.items.splice(index, 1);
+            }
+
+            function clearItems() {
+                state.items.forEach(function (item) {
+                    if (item.el && item.el.parentNode) {
+                        item.el.remove();
+                    }
+                });
+                state.items = [];
+                field.querySelectorAll('.score-pop').forEach(function (el) { el.remove(); });
+            }
+
+            if (document.readyState === 'complete') {
+                init();
+            } else {
+                window.addEventListener('load', init);
+            }
+
+        })();
+    </script>
+</body>
+</html>

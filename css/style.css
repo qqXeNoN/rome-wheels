@@ -1,0 +1,266 @@
+/* ===== Импорт шрифтов ===== */
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap');
+
+/* ===== Базовые настройки ===== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #121212; /* Глубокий черный */
+    color: #e0e0e0;
+    line-height: 1.6;
+}
+
+/* ===== Меню навигации ===== */
+header {
+    background-color: #1a1a1a;
+    border-bottom: 1px solid #333;
+    padding: 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+}
+
+.logo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #c5a059; /* Золотистый/бронзовый акцент */
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 30px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #a0a0a0;
+    font-weight: 500;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: color 0.3s ease;
+}
+
+nav a:hover, nav a.active {
+    color: #c5a059;
+}
+
+/* ===== Главный блок (Hero) ===== */
+.hero {
+    /* Фоновая картинка (можно поставить любую машину) */
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(18,18,18,1)), url('../img/hero-bg.jpg') center/cover no-repeat;
+    height: 500px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border-bottom: 2px solid #c5a059;
+}
+
+.hero h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 64px;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #ccc;
+    margin-bottom: 30px;
+    max-width: 600px;
+}
+
+.btn {
+    display: inline-block;
+    background: transparent;
+    color: #c5a059;
+    border: 2px solid #c5a059;
+    padding: 12px 35px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    background: #c5a059;
+    color: #121212;
+}
+
+/* ===== Основной контент ===== */
+.container {
+    max-width: 1200px;
+    margin: 60px auto;
+    padding: 0 20px;
+}
+
+.section-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 32px;
+    color: #fff;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.section-title span {
+    color: #c5a059;
+}
+
+/* ===== Сетка товаров ===== */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 30px;
+}
+
+.product-card {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    transition: transform 0.3s, border-color 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    border-color: #c5a059;
+}
+
+.product-img-wrapper {
+    width: 100%;
+    height: 300px;
+    background: #0a0a0a; /* Идеально черный фон для дисков */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.product-img-wrapper img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s;
+}
+
+.product-card:hover .product-img-wrapper img {
+    transform: scale(1.05);
+}
+
+.product-info {
+    padding: 25px;
+    text-align: left;
+    border-top: 1px solid #333;
+}
+
+.product-info h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    color: #fff;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.product-info p {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.price {
+    font-family: 'Oswald', sans-serif;
+    font-size: 24px;
+    color: #c5a059;
+    font-weight: 700;
+}
+
+.buy-btn {
+    background: #333;
+    color: #fff;
+    padding: 8px 15px;
+    text-decoration: none;
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: background 0.3s;
+}
+
+.buy-btn:hover {
+    background: #c5a059;
+    color: #121212;
+}
+
+/* ===== Страницы "О нас", "Доставка", "Контакты" ===== */
+.text-page h2 {
+    font-family: 'Oswald', sans-serif;
+    color: #c5a059;
+    font-size: 28px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+.text-page p {
+    margin-bottom: 15px;
+    font-size: 16px;
+    color: #ccc;
+}
+
+.info-block {
+    background: #1e1e1e;
+    padding: 30px;
+    border-left: 4px solid #c5a059;
+    margin-bottom: 20px;
+}
+
+.info-block h3 {
+    font-family: 'Oswald', sans-serif;
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+/* ===== Подвал ===== */
+footer {
+    background: #0a0a0a;
+    text-align: center;
+    padding: 30px 20px;
+    color: #666;
+    border-top: 1px solid #333;
+    font-size: 14px;
+}
